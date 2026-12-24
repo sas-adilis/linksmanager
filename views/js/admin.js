@@ -117,12 +117,13 @@ document.getElementById('add-custom-link').onclick = function () {
 
     var el = document.createElement('li');
 
-    $panel.find('input:text').each(function() {
+    $panel.find('input:text, input[type="datetime-local"]').each(function() {
         $(this).attr('value', $(this).val());
     });
     $panel.find('select').each(function() {
         var val = $(this).val();
         $(this).attr('value', val);
+        $(this).find('option').removeAttr('selected');
         $(this).find('option[value='+val+']').attr('selected','selected');
     });
 
@@ -143,6 +144,8 @@ document.getElementById('add-custom-link').onclick = function () {
     $panel.find('input:text').each(function() {
         $(this).attr('value', '');
     });
+    $panel.find('.link-date-from, .link-date-to').attr('value', '').val('');
+    $panel.find('.link-hide-logged').val('0').find('option').removeAttr('selected');
     };
 
 $('#configuration_form').on('submit', function () {
@@ -198,6 +201,9 @@ $('#configuration_form').on('submit', function () {
             }
 
             if (link) {
+                link.date_from = $el.find('.link-date-from').first().val() || '';
+                link.date_to = $el.find('.link-date-to').first().val() || '';
+                link.hide_logged = parseInt($el.find('.link-hide-logged').first().val(), 10) || 0;
                 links.push(link);
             }
         });

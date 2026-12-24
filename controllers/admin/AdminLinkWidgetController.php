@@ -59,21 +59,23 @@ class AdminLinkWidgetController extends ModuleAdminController
     }
 
     /**
-     * Backward/forward compatible translation helper.
-     *
-     * PrestaShop 9 removed the legacy magic l() method from admin controllers.
-     * Delegating to Module::l() (still available) keeps the existing legacy
-     * translation files working on PrestaShop 1.7, 8 and 9.
+     * Legacy translation helper: AdminController::l() was removed in PrestaShop 9.
      *
      * @param string $string
-     * @param string|bool $specific
-     * @param string|null $locale
+     * @param string|null $class
+     * @param bool $addslashes
+     * @param bool $htmlentities
      *
      * @return string
      */
-    public function l($string, $specific = false, $locale = null)
+    protected function l($string, $class = null, $addslashes = false, $htmlentities = true)
     {
-        return $this->module->l($string, $specific ?: 'adminlinkwidgetcontroller', $locale);
+        if ($class === null || $class === 'AdminTab') {
+            // Lowercase so that Translate strips the "controller" suffix (case-sensitive check)
+            $class = strtolower(get_class($this));
+        }
+
+        return Translate::getModuleTranslation($this->module->name, $string, $class, null, $addslashes, null, true, $htmlentities);
     }
 
     public function init()

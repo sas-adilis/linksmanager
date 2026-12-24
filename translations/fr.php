@@ -46,3 +46,6 @@ $_MODULE['<{linksmanager}prestashop>form_e5dc8e5afea0a065948622039358de37'] = 'N
 $_MODULE['<{linksmanager}prestashop>form_ec211f7c20af43e742bf2570c3cb84f9'] = 'Ajouter';
 $_MODULE['<{linksmanager}prestashop>form_f2a6c498fb90ee345d997f888fce3b18'] = 'Supprimer';
 $_MODULE['<{linksmanager}prestashop>form_f819ca7aa874deba122be940abe821d5'] = 'Pages statiques';
+$_MODULE['<{linksmanager}prestashop>form_d455f1a119427cb6d67205c2ee81bff4'] = 'Visible à partir du';
+$_MODULE['<{linksmanager}prestashop>form_591d407cbc62cbee3a6b20307f2b172e'] = 'Visible jusqu\'au';
+$_MODULE['<{linksmanager}prestashop>form_60ca0e5a8af80cc04974bacb077b1964'] = 'Masquer pour les clients connectés';

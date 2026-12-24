@@ -47,5 +47,5 @@ La page de configuration du module redirige vers le contrôleur `AdminLinkWidget
 
 ## Compatibilité
 
-- Auteur : **Adilis** (base IQIT-COMMERCE) — version **1.4.1**.
+- Auteur : **Adilis** (base IQIT-COMMERCE) — version **1.5.0**.
 - Système de traduction **legacy** (`isUsingNewTranslationSystem()` = false).

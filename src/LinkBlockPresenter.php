@@ -37,6 +37,27 @@ class LinkBlockPresenter
     }
 
     /**
+     * Front office only: the back office must keep listing hidden links.
+     */
+    public function filterVisibleLinks(array $links, bool $isLogged, int $now): array
+    {
+        return array_values(array_filter($links, function (array $link) use ($isLogged, $now): bool {
+            if ($isLogged && !empty($link['hide_logged'])) {
+                return false;
+            }
+
+            $from = empty($link['date_from']) ? false : strtotime($link['date_from']);
+            if ($from !== false && $now < $from) {
+                return false;
+            }
+
+            $to = empty($link['date_to']) ? false : strtotime($link['date_to']);
+
+            return $to === false || $now < $to;
+        }));
+    }
+
+    /**
      * @throws PrestaShopDatabaseException
      * @throws PrestaShopException
      */
@@ -61,8 +82,30 @@ class LinkBlockPresenter
             if ($use_custom_title && !empty($page['custom_title'][(int)$this->language->id])) {
                 $content[$key]['data']['title'] = $page['custom_title'][(int)$this->language->id];
             }
+
+            $content[$key]['css_id'] = $this->makeCssId($page);
         }
         return $content;
+    }
+
+    /**
+     * Stable identifier for CSS targeting, independent of link position and language.
+     */
+    private function makeCssId(array $page): string
+    {
+        if ($page['type'] != 'custom') {
+            return Tools::str2url($page['type'] . '-' . $page['id']);
+        }
+
+        $idLangDefault = (int) Configuration::get('PS_LANG_DEFAULT');
+        $title = $page['title'][$idLangDefault] ?? '';
+        $slug = Tools::str2url((string) $title);
+        if ($slug === '') {
+            $url = $page['url'][$idLangDefault] ?? '';
+            $slug = substr(md5((string) $url), 0, 8);
+        }
+
+        return 'custom-' . $slug;
     }
 
     private function makeCategoryLink($id): array

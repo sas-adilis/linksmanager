@@ -35,7 +35,7 @@ class LinksManager extends Module implements WidgetInterface
     {
         $this->name = 'linksmanager';
         $this->tab = 'front_office_features';
-        $this->version = '1.4.1';
+        $this->version = '1.5.0';
         $this->author = 'ADILIS';
         $this->bootstrap = true;
         $this->need_instance = 0;
@@ -126,13 +126,70 @@ class LinksManager extends Module implements WidgetInterface
 
         $templateFile = $this->getTemplateForHook($hookName);
 
-        if (!$this->isCached($templateFile, $this->getCacheId($hookName))) {
+        $linkBlocks = $this->getVisibleLinkBlocks($hookName);
+        $cacheId = $this->getCacheId($hookName) . '|' . $this->getVisibilityHash($linkBlocks);
+
+        if (!$this->isCached($templateFile, $cacheId)) {
             $this->smarty->assign([
-                'linkBlocks' => $this->getWidgetVariables($hookName, $configuration),
+                'linkBlocks' => $this->presentLinkBlocks($linkBlocks),
             ]);
         }
 
-        return $this->fetch($templateFile, $this->getCacheId($hookName));
+        return $this->fetch($templateFile, $cacheId);
+    }
+
+    /**
+     * Returns the link blocks of a hook, without the links hidden from the current visitor.
+     * A block left without any link by this filtering is skipped.
+     *
+     * @param string|null $hookName
+     *
+     * @return LinkBlock[]
+     */
+    private function getVisibleLinkBlocks($hookName): array
+    {
+        $customer = $this->context->customer;
+        $isLogged = Validate::isLoadedObject($customer) && $customer->isLogged();
+        $now = time();
+
+        $visibleBlocks = [];
+        foreach ($this->linkBlockRepository->getByIdHook(Hook::getIdByName($hookName)) as $block) {
+            $links = $block->content;
+            $block->content = $this->linkBlockPresenter->filterVisibleLinks($links, $isLogged, $now);
+            if (empty($links) || !empty($block->content)) {
+                $visibleBlocks[] = $block;
+            }
+        }
+
+        return $visibleBlocks;
+    }
+
+    /**
+     * Identifies the set of visible links, so that the cache follows dates and login state.
+     *
+     * @param LinkBlock[] $linkBlocks
+     */
+    private function getVisibilityHash(array $linkBlocks): string
+    {
+        $contents = [];
+        foreach ($linkBlocks as $block) {
+            $contents[] = [(int) $block->id, $block->content];
+        }
+
+        return md5((string) json_encode($contents));
+    }
+
+    /**
+     * @param LinkBlock[] $linkBlocks
+     */
+    private function presentLinkBlocks(array $linkBlocks): array
+    {
+        $blocks = [];
+        foreach ($linkBlocks as $block) {
+            $blocks[] = $this->linkBlockPresenter->present($block, true);
+        }
+
+        return $blocks;
     }
 
     /**
@@ -173,15 +230,7 @@ class LinksManager extends Module implements WidgetInterface
             $hookName = $configuration['hook'];
         }
 
-        $id_hook = Hook::getIdByName($hookName);
-        $linkBlocks = $this->linkBlockRepository->getByIdHook($id_hook);
-
-        $blocks = array();
-        foreach ($linkBlocks as $block) {
-            $blocks[] = $this->linkBlockPresenter->present($block, true);
-        }
-
-        return $blocks;
+        return $this->presentLinkBlocks($this->getVisibleLinkBlocks($hookName));
     }
 
     public function clearCache($template = null, $cache_id = null, $compile_id = null)

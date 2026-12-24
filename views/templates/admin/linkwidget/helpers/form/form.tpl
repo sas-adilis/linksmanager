@@ -109,6 +109,37 @@
 
 
     {elseif $input.type == 'repository_links'}
+        {function name="link_visibility" page=[]}
+            {strip}
+                <div class="form-group">
+                    <label class="control-label col-lg-3">
+                        {l s='Visible from' mod='linksmanager'}
+                    </label>
+                    <div class="col-lg-7">
+                        <input value="{$page.date_from|default:''|escape:'html':'UTF-8'}" type="datetime-local" class="form-control link-date-from">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-lg-3">
+                        {l s='Visible until' mod='linksmanager'}
+                    </label>
+                    <div class="col-lg-7">
+                        <input value="{$page.date_to|default:''|escape:'html':'UTF-8'}" type="datetime-local" class="form-control link-date-to">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="control-label col-lg-3">
+                        {l s='Hide for logged-in customers' mod='linksmanager'}
+                    </label>
+                    <div class="col-lg-7">
+                        <select class="link-hide-logged">
+                            <option value="0">{l s='No' mod='linksmanager'}</option>
+                            <option value="1" {if !empty($page.hide_logged)} selected="selected"{/if}>{l s='Yes' mod='linksmanager'}</option>
+                        </select>
+                    </div>
+                </div>
+            {/strip}
+        {/function}
         {function name="default_link_lang" page=[]}
             {strip}
                 <div class="form-group">
@@ -163,6 +194,7 @@
                         </select>
                     </div>
                 </div>
+                {link_visibility page=$page}
             {/strip}
         {/function}
     {function name="cms_tree" nodes=[] depth=0}
@@ -453,6 +485,7 @@
                 </select>
             </div>
         </div>
+        {link_visibility page=$page}
     {/strip}
     {/function}
 
@@ -576,6 +609,7 @@
                     </select>
                 </div>
             </div>
+            {link_visibility page=[]}
         </div>
 
         <button type="button" id="add-custom-link" class="btn btn-default btn-lg">

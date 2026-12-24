@@ -18,7 +18,7 @@
             <ul>
                 {foreach $linkBlock.links as $link}
                     {if isset($link.data.url) && isset($link.data.title)}
-                        <li>
+                        <li id="linksmanager-{$linkBlock.id}-{$link.css_id}">
                             <a
                                     href="{$link.data.url}"
                                     {if isset($link.data.description)}title="{$link.data.description}"{/if}
@@ -39,7 +39,7 @@
                 <ul>
                     {foreach $linkBlock.links as $link}
                         {if isset($link.data.url) && isset($link.data.title)}
-                            <li>
+                            <li id="linksmanager-{$linkBlock.id}-{$link.css_id}">
                                 <a
                                         href="{$link.data.url}"
                                         {if isset($link.data.description)}title="{$link.data.description}"{/if}
